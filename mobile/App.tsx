@@ -27,7 +27,7 @@ import { AnimalWeightChart, PaddockWeightChart } from "./src/WeightCharts";
 import { gainSeries } from "./src/weightStats";
 import { parseBackup } from "./src/backup";
 import { replaceWithRecovery, undoRestore } from "./src/restoreStorage";
-import { createDemoHerd } from "./src/demo";
+import { addDemoExamples, createDemoHerd } from "./src/demo";
 import { useDiscardChanges } from "./src/useDiscardChanges";
 import {
   Animal,
@@ -79,7 +79,7 @@ async function readHerd(demo = false): Promise<Herd> {
     "SELECT payload FROM storage WHERE id = 1",
   );
   if (!row) {
-    const initial = demo ? createDemoHerd() : emptyHerd;
+    const initial = demo ? addDemoExamples(createDemoHerd()) : emptyHerd;
     if (demo) await persist(initial, true);
     return initial;
   }
@@ -636,6 +636,26 @@ export default function App() {
                         corregí un registro.{"\n"}3. Probá cargar un pesaje o un
                         parto.
                       </Text>
+                      <Button
+                        title="Agregar ejemplos para presentar"
+                        secondary
+                        disabled={saving}
+                        onPress={async () => {
+                          setSaving(true);
+                          try {
+                            await commit(addDemoExamples(herd));
+                            setNotice(
+                              "Ejemplos disponibles: revisá Rodeo, gráficos y agenda sanitaria.",
+                            );
+                          } catch {
+                            setNotice(
+                              "No se pudieron guardar los ejemplos. Intentá nuevamente.",
+                            );
+                          } finally {
+                            setSaving(false);
+                          }
+                        }}
+                      />
                       <Button
                         title="Explorar animal de ejemplo →"
                         onPress={() => {

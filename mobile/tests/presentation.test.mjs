@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDemoHerd } from "../src/demo.ts";
+import { addDemoExamples, createDemoHerd } from "../src/demo.ts";
+import { parseBackup, serializeBackup } from "../src/backup.ts";
 import {
   updateAnimal,
   updateReproduction,
@@ -9,6 +10,42 @@ import {
   dailyGain,
   history,
 } from "../src/domain.ts";
+
+test("ejemplos de presentación se restauran y se agregan sin duplicar ni modificar datos existentes", () => {
+  const original = createDemoHerd();
+  const now = new Date(2026, 11, 4, 12);
+  const demo = addDemoExamples(original, now);
+  assert.equal(original.animals.length, 3);
+  assert.equal(demo.animals.length, 12);
+  assert.equal(demo.weighings.length, 57);
+  assert.deepEqual(demo.animals.slice(0, 3), original.animals);
+  assert.deepEqual(addDemoExamples(demo, now), demo);
+  assert.deepEqual(parseBackup(serializeBackup(demo, true), true).herd, demo);
+  assert.deepEqual(
+    new Set(demo.health.map((e) => e.nextCheckDate)),
+    new Set(["2026-12-02", "2026-12-04", "2026-12-11"]),
+  );
+  const occupied = {
+    ...original,
+    animals: [
+      ...original.animals,
+      {
+        id: "custom",
+        tag: "00610",
+        eid: "",
+        breed: "",
+        sex: "Hembra",
+        paddock: "",
+      },
+    ],
+  };
+  assert.equal(
+    addDemoExamples(occupied, now).animals.filter((a) => a.tag === "00610")
+      .length,
+    1,
+  );
+});
+
 
 test("demostración genera copias independientes y contiene un recorrido completo", () => {
   const a = createDemoHerd(),
