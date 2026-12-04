@@ -29,8 +29,8 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "check": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --test tests/domain.test.mjs tests/reproduction.test.mjs tests/presentation.test.mjs tests/backup.test.mjs tests/health.test.mjs tests/movements.test.mjs tests/reports.test.mjs tests/weightStats.test.mjs tests/batchWeighing.test.mjs tests/calendarDates.test.mjs"

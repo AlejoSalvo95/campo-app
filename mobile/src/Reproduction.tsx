@@ -43,6 +43,17 @@ const historyKinds: Record<TimelineEntry["kind"], string> = {
   pregnancy: "Preñez",
   birth: "Partos",
 };
+const eventColors: Record<
+  TimelineEntry["kind"],
+  { accent: string; background: string; border: string }
+> = {
+  weight: { accent: "#b5cfe8", background: "#19232e", border: "#394c60" },
+  health: { accent: "#b7d8c3", background: "#1b2822", border: "#3b5547" },
+  movement: { accent: "#e2ccaa", background: "#29241c", border: "#584b37" },
+  service: { accent: "#cbbfe3", background: "#24202e", border: "#4e435f" },
+  pregnancy: { accent: "#b2d7d5", background: "#1a2829", border: "#365456" },
+  birth: { accent: "#e6bfc5", background: "#2c2026", border: "#60424c" },
+};
 const searchable = (value: string) =>
   value
     .normalize("NFD")
@@ -440,9 +451,28 @@ export default function Reproduction({
                   setHistoryKind(option.value);
                   setShowAllHistory(false);
                 }}
-                style={[s.choice, historyKind === option.value && s.active]}
+                style={[
+                  s.choice,
+                  option.value && {
+                    borderColor: eventColors[option.value].border,
+                    backgroundColor: eventColors[option.value].background,
+                  },
+                  historyKind === option.value &&
+                    (option.value
+                      ? {
+                          backgroundColor: eventColors[option.value].accent,
+                          borderColor: eventColors[option.value].accent,
+                        }
+                      : s.active),
+                ]}
               >
-                <Text style={historyKind === option.value ? s.dark : s.text}>
+                <Text
+                  style={[
+                    s.text,
+                    option.value && { color: eventColors[option.value].accent },
+                    historyKind === option.value && s.dark,
+                  ]}
+                >
                   {option.label}
                 </Text>
               </Pressable>
@@ -497,9 +527,25 @@ export default function Reproduction({
         </Text>
       ) : (
         visibleHistory.map((entry) => {
+          const colors = eventColors[entry.kind];
+          const cardStyle = [
+            s.card,
+            s.timeline,
+            {
+              backgroundColor: colors.background,
+              borderColor: colors.border,
+              borderLeftColor: colors.accent,
+            },
+          ];
+          const badge = (
+            <View style={[s.eventBadge, { backgroundColor: colors.accent }]}>
+              <Text style={s.eventBadgeText}>{historyKinds[entry.kind]}</Text>
+            </View>
+          );
           if (entry.movement)
             return (
-              <View key={entry.id} style={[s.card, s.timeline]}>
+              <View key={entry.id} style={cardStyle}>
+                {badge}
                 <MovementForm
                   animals={[animal]}
                   herd={herd}
@@ -511,7 +557,8 @@ export default function Reproduction({
             );
           if (entry.health)
             return (
-              <View key={entry.id} style={[s.card, s.timeline]}>
+              <View key={entry.id} style={cardStyle}>
+                {badge}
                 <Health
                   animal={animal}
                   herd={herd}
@@ -523,7 +570,8 @@ export default function Reproduction({
             );
           if (entry.weight)
             return (
-              <View key={entry.id} style={[s.card, s.timeline]}>
+              <View key={entry.id} style={cardStyle}>
+                {badge}
                 <Text style={s.eventTitle}>
                   ● Pesaje · {entry.weight.kg} kg
                 </Text>
@@ -544,7 +592,8 @@ export default function Reproduction({
             );
           const e = entry.event!;
           return (
-            <View key={entry.id} style={[s.card, s.timeline]}>
+            <View key={entry.id} style={cardStyle}>
+              {badge}
               <Text style={s.eventTitle}>{labels[e.kind]}</Text>
               <Text style={s.muted}>{displayEventDate(e.date)}</Text>
               {e.method && <Text style={s.text}>{e.method}</Text>}
@@ -785,7 +834,15 @@ export default function Reproduction({
   );
 }
 const s = StyleSheet.create({
-  timeline: { borderLeftWidth: 3, borderLeftColor: "#bdbdc5", marginLeft: 5 },
+  timeline: { borderLeftWidth: 3, marginLeft: 5 },
+  eventBadge: {
+    alignSelf: "flex-start",
+    borderRadius: 7,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    marginBottom: 3,
+  },
+  eventBadgeText: { color: "#192027", fontSize: 12, fontWeight: "700" },
   section: { marginTop: 28, gap: 12 },
   title: { color: "#f5f5f5", fontSize: 25, fontWeight: "700", marginBottom: 8 },
   muted: { color: "#aaaab1", fontSize: 14, lineHeight: 22 },

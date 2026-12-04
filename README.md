@@ -14,6 +14,36 @@ npm start
 
 Abrir el QR desde Expo Go compatible con SDK 58 en un teléfono en la misma red. En iPhone usar Cámara; en Android, Expo Go. Si Expo Go no soporta esa versión, se necesita una development build compatible. El servidor debe seguir abierto mientras se prueba. Para desarrollo nativo local iOS se necesita macOS; en Windows puede usarse el teléfono con Expo o una compilación remota.
 
+## APK para presentar en Android
+
+El perfil `preview` de `mobile/eas.json` genera un APK instalable que funciona sin Expo Go ni computadora. Identificador Android: `com.alejosalvo95.appcampo`.
+
+Desde PowerShell:
+
+```powershell
+cd C:\Users\ale\Documents\ChatGPT\AppCampo\mobile
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Se necesita una cuenta de Expo. En la primera compilación, aceptar crear/vincular el proyecto de Expo y generar una nueva clave Android si todavía no existe. Conservar la misma clave para las siguientes actualizaciones. Al finalizar, abrir el enlace de descarga desde el teléfono e instalar el APK; Android puede pedir habilitar instalaciones desde ese navegador. No se necesita publicarlo en Google Play para esta prueba.
+
+La app instalada tiene su propia base: los datos cargados en Expo Go no pasan automáticamente. Para trasladar datos reales, exportar un respaldo desde Expo Go y restaurarlo dentro del APK en el mismo modo. Para la presentación, abrir el campo de demostración; los ejemplos se generan allí.
+
+Guía oficial: https://docs.expo.dev/build-reference/apk/
+
+### APK local de presentación (Windows)
+
+Con Java y Android SDK preparados en `.local-build/`, ejecutar desde la raíz:
+
+```powershell
+.\mobile\build-apk-local.ps1
+```
+
+El resultado se copia a `artifacts/AppCampo-demo.apk` e incluye código y recursos para abrir sin servidor. Compila para teléfonos ARM de 32 y 64 bits. Las herramientas y archivos generados se excluyen de Git. La primera compilación descarga dependencias; las siguientes reutilizan la caché local.
+
+Este APK usa la firma de prueba de Expo, distinta de la firma administrada por Expo Build. Es para demostraciones, no para publicar en tiendas. Para cambiar entre ambas firmas puede ser necesario desinstalar; exportar antes cualquier dato que se quiera conservar. La versión definitiva deberá usar siempre la misma clave privada.
+
 ## Incluido
 
 - Inicio con cantidad de animales, potreros/lotes y peso promedio de los últimos registros disponibles (pueden tener fechas distintas).
